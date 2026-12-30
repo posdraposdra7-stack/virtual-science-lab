@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="app.title">2D Virtual Chemistry Lab</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="app" class="lab">
+    <h1 class="visually-hidden" data-i18n="app.title">2D Virtual Chemistry Lab</h1>
+
+    <!-- Scale HUD (top-left) -->
+    <section class="scale-hud" aria-labelledby="scaleHudTitle">
+      <h2 id="scaleHudTitle" data-i18n="scale.title">Pour Mass</h2>
+
+      <p class="scale-hud__value">
+        <output id="pourMassValue" for="pourMassInput">5.00</output>
+        <span class="unit">g</span>
+      </p>
+
+      <div class="scale-hud__presets" role="group" aria-label="Mass presets" data-i18n-aria-label="scale.presets">
+        <button type="button" data-mass="1" aria-pressed="false">1 g</button>
+        <button type="button" data-mass="5" aria-pressed="true">5 g</button>
+        <button type="button" data-mass="10" aria-pressed="false">10 g</button>
+        <button type="button" data-mass="25" aria-pressed="false">25 g</button>
+      </div>
+
+      <label for="pourMassInput" data-i18n="scale.custom">Custom mass (g)</label>
+      <input id="pourMassInput" name="pourMass" type="number" min="0.01" max="500" step="0.01" value="5" inputmode="decimal">
+    </section>
+
+    <!-- Tool drawer (left) -->
+    <aside id="toolDrawer" class="tool-drawer" data-open="true" aria-label="Lab tools" data-i18n-aria-label="drawer.label">
+      <button type="button" id="drawerToggle" class="tool-drawer__toggle" aria-controls="drawerContent" aria-expanded="true" aria-label="Toggle tool drawer" data-i18n-aria-label="drawer.toggle">
+        <span class="tool-drawer__arrow" aria-hidden="true">&#9664;</span>
+      </button>
+
+      <div id="drawerContent" class="tool-drawer__content">
+        <label class="visually-hidden" for="toolSearch" data-i18n="drawer.search">Search tools and chemicals</label>
+        <input id="toolSearch" type="search" placeholder="Search tools and chemicals" data-i18n-placeholder="drawer.search" autocomplete="off">
+
+        <details class="tool-group" data-group="vessels" open>
+          <summary data-i18n="group.vessels">Vessels</summary>
+          <ul>
+            <li><button type="button" class="tool-item" data-type="vessel" data-tool="beaker" data-search="beaker"><span data-i18n="vessel.beaker">Beaker</span></button></li>
+            <li><button type="button" class="tool-item" data-type="vessel" data-tool="erlenmeyer" data-search="erlenmeyer flask"><span data-i18n="vessel.erlenmeyer">Erlenmeyer</span></button></li>
+            <li><button type="button" class="tool-item" data-type="vessel" data-tool="pipette" data-search="pipette"><span data-i18n="vessel.pipette">Pipette</span></button></li>
+            <li><button type="button" class="tool-item" data-type="vessel" data-tool="burette" data-search="burette"><span data-i18n="vessel.burette">Burette</span></button></li>
+          </ul>
+        </details>
+
+        <details class="tool-group" data-group="apparatus" open>
+          <summary data-i18n="group.apparatus">Apparatus</summary>
+          <ul>
+            <li><button type="button" class="tool-item" data-type="apparatus" data-tool="scale" data-search="scale balance"><span data-i18n="apparatus.scale">Scale</span></button></li>
+            <li><button type="button" class="tool-item" data-type="apparatus" data-tool="burner" data-search="burner heat"><span data-i18n="apparatus.burner">Burner</span></button></li>
+            <li><button type="button" class="tool-item" data-type="apparatus" data-tool="stirrer" data-search="magnetic stirrer"><span data-i18n="apparatus.stirrer">Magnetic Stirrer</span></button></li>
+            <li><button type="button" class="tool-item" data-type="apparatus" data-tool="thermometer" data-search="thermometer temperature"><span data-i18n="apparatus.thermometer">Thermometer</span></button></li>
+          </ul>
+        </details>
+
+        <details class="tool-group" data-group="chemicals" open>
+          <summary data-i18n="group.chemicals">Chemicals</summary>
+          <ul id="chemicalList">
+            <li>
+              <button type="button" class="tool-item" data-type="chemical" data-chemical="H2O" data-hazard="false" data-search="water h2o">
+                <span translate="no">Water (H<sub>2</sub>O)</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="tool-item" data-type="chemical" data-chemical="NaCl" data-hazard="false" data-search="sodium chloride nacl">
+                <span translate="no">Sodium chloride (NaCl)</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="tool-item" data-type="chemical" data-chemical="NaHCO3" data-hazard="false" data-search="sodium bicarbonate nahco3">
+                <span translate="no">Sodium bicarbonate (NaHCO<sub>3</sub>)</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="tool-item tool-item--hazard" data-type="chemical" data-chemical="HCl" data-hazard="true" data-search="hydrochloric acid hcl">
+                <span translate="no">Hydrochloric acid (HCl)</span>
+                <span class="hazard-icon" role="img" aria-label="Hazardous" data-i18n-aria-label="hazard.label">&#9760;&#65038;</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="tool-item tool-item--hazard" data-type="chemical" data-chemical="H2SO4" data-hazard="true" data-search="sulfuric acid h2so4">
+                <span translate="no">Sulfuric acid (H<sub>2</sub>SO<sub>4</sub>)</span>
+                <span class="hazard-icon" role="img" aria-label="Hazardous" data-i18n-aria-label="hazard.label">&#9760;&#65038;</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="tool-item tool-item--hazard" data-type="chemical" data-chemical="NaOH" data-hazard="true" data-search="sodium hydroxide naoh">
+                <span translate="no">Sodium hydroxide (NaOH)</span>
+                <span class="hazard-icon" role="img" aria-label="Hazardous" data-i18n-aria-label="hazard.label">&#9760;&#65038;</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="tool-item tool-item--hazard" data-type="chemical" data-chemical="AgNO3" data-hazard="true" data-search="silver nitrate agno3">
+                <span translate="no">Silver nitrate (AgNO<sub>3</sub>)</span>
+                <span class="hazard-icon" role="img" aria-label="Hazardous" data-i18n-aria-label="hazard.label">&#9760;&#65038;</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="tool-item tool-item--hazard" data-type="chemical" data-chemical="CuSO4" data-hazard="true" data-search="copper sulfate cuso4">
+                <span translate="no">Copper(II) sulfate (CuSO<sub>4</sub>)</span>
+                <span class="hazard-icon" role="img" aria-label="Hazardous" data-i18n-aria-label="hazard.label">&#9760;&#65038;</span>
+              </button>
+            </li>
+          </ul>
+        </details>
+
+        <p id="noResults" role="status" data-i18n="drawer.noResults" hidden>No matching items</p>
+      </div>
+    </aside>
+
+    <!-- 2D workbench -->
+    <section class="workbench" aria-label="Workbench" data-i18n-aria-label="workbench.label">
+      <canvas id="labCanvas" width="1280" height="720" tabindex="0" aria-label="2D chemistry lab workbench" data-i18n-aria-label="workbench.canvas">
+        <span data-i18n="workbench.fallback">Your browser does not support the canvas element.</span>
+      </canvas>
+    </section>
+
+    <!-- Compact controls and live readout -->
+    <footer class="control-bar">
+      <div class="control-group speed-controls" role="group" aria-label="Time speed" data-i18n-aria-label="controls.speed">
+        <button type="button" data-speed="1" aria-pressed="true">1x</button>
+        <button type="button" data-speed="2" aria-pressed="false">2x</button>
+        <button type="button" data-speed="5" aria-pressed="false">5x</button>
+      </div>
+
+      <div class="control-group">
+        <button type="button" id="burnerToggle" aria-pressed="false" data-i18n="controls.burner">Burner</button>
+        <label class="visually-hidden" for="burnerLevel" data-i18n="controls.burnerLevel">Burner power (%)</label>
+        <input id="burnerLevel" type="range" min="0" max="100" step="5" value="50">
+      </div>
+
+      <div class="control-group">
+        <button type="button" id="stirrerToggle" aria-pressed="false" data-i18n="controls.stirrer">Stirrer</button>
+        <label class="visually-hidden" for="stirrerSpeed" data-i18n="controls.stirrerSpeed">Stirrer speed (rpm)</label>
+        <input id="stirrerSpeed" type="range" min="0" max="1500" step="50" value="300">
+      </div>
+
+      <div class="control-group">
+        <button type="button" id="pourButton" data-i18n="controls.pour">Pour</button>
+        <button type="button" id="resetButton" data-i18n="controls.reset">Reset</button>
+      </div>
+
+      <dl class="control-group readout">
+        <div>
+          <dt data-i18n="readout.moles">Moles</dt>
+          <dd><output id="molesReadout" aria-live="off">0.000</output> mol</dd>
+        </div>
+        <div>
+          <dt data-i18n="readout.molarity">Molarity</dt>
+          <dd><output id="molarityReadout" aria-live="off">0.000</output> mol/L</dd>
+        </div>
+        <div>
+          <dt data-i18n="readout.temp">Temp</dt>
+          <dd><output id="tempReadout" aria-live="off">25.0</output> &deg;C</dd>
+        </div>
+      </dl>
+    </footer>
+  </main>
+
+  <noscript>This lab requires JavaScript.</noscript>
+
+  <!-- i18n hook: English lives in the markup; register other locales at runtime. -->
+  <script>
+    window.I18N = (() => {
+      const dictionaries = { en: {} };
+      const targets = [
+        ['data-i18n', 'textContent'],
+        ['data-i18n-placeholder', 'placeholder'],
+        ['data-i18n-aria-label', 'aria-label']
+      ];
+      const originals = new WeakMap();
+      let locale = 'en';
+
+      const t = (key, fallback = key) => dictionaries[locale]?.[key] ?? fallback;
+
+      const apply = (root = document) => {
+        targets.forEach(([source, target]) => {
+          root.querySelectorAll(`[${source}]`).forEach((el) => {
+            const saved = originals.get(el) ?? {};
+            saved[target] ??= target === 'textContent' ? el.textContent : el.getAttribute(target);
+            originals.set(el, saved);
+
+            const value = t(el.getAttribute(source), saved[target]);
+            if (target === 'textContent') el.textContent = value;
+            else el.setAttribute(target, value);
+          });
+        });
+      };
+
+      const register = (code, entries) => {
+        dictionaries[code] = { ...dictionaries[code], ...entries };
+      };
+
+      const setLocale = (code) => {
+        locale = dictionaries[code] ? code : 'en';
+        document.documentElement.lang = locale;
+        apply();
+        document.dispatchEvent(new CustomEvent('i18n:change', { detail: { locale } }));
+      };
+
+      return { t, apply, register, setLocale, get locale() { return locale; } };
+    })();
+  </script>
+
+  <script src="js/data/chemicals.js" defer></script>
+  <script src="js/data/reactions.js" defer></script>
+  <script src="js/engine/chemEngine.js" defer></script>
+  <script src="js/ui/canvas2d.js" defer></script>
+  <script src="js/ui/app.js" defer></script>
+</body>
+</html>
