@@ -1,0 +1,658 @@
+/* =========================================================
+   Virtual Chemistry Lab: styles.css
+   Mobile-first, dark-lab theme, no dependencies.
+
+   Markup contract
+   ---------------
+   Viewport: <meta name="viewport"
+     content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+   main.lab-stage > canvas
+
+   div.scale-hud[.is-visible]           (or body.has-chemical)
+     button.scale-hud__button[aria-expanded]
+       span.scale-hud__icon
+       output.scale-hud__value          "5.0 g"
+     div.scale-hud__popover[.is-open]
+       label, input[type=number], div.scale-hud__presets > button
+
+   aside.tool-drawer[.is-open]
+     button.tool-drawer__toggle[aria-expanded][aria-label]  (empty)
+     div.tool-drawer__panel
+       input.tool-drawer__search[type=search]
+       div.tool-drawer__tabs[role=tablist] > button[role=tab][aria-selected]
+       ul.tool-drawer__list > li > button.chem-item[aria-pressed]
+         span.chem-item__name
+         span.chem-item__hazard         "Corrosive" (☠ added by CSS)
+
+   nav.control-bar
+     div.speed-group > button.control-btn[aria-pressed]     1x 2x 5x
+     button.control-btn.control-btn--heater[aria-pressed]
+     button.control-btn.control-btn--stirrer[aria-pressed]
+     button.control-btn.control-btn--reset
+       (icon: span.control-btn__icon, text: span.control-btn__label)
+   ========================================================= */
+
+/* ---------- Tokens ---------- */
+:root {
+  color-scheme: dark;
+
+  --bg: #0b1016;
+  --bg-grid: rgba(120, 170, 200, 0.07);
+  --surface: rgba(19, 28, 38, 0.96);
+  --surface-2: #1c2a38;
+  --surface-3: #263a4c;
+  --border: #35495d;
+  --text: #eef6fb;
+  --text-muted: #a7bac9;
+  --accent: #3ddbd9;
+  --accent-ink: #042426;
+  --heat: #ff9f43;
+  --stir: #8ab4ff;
+  --danger: #ff6b6b;
+
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+
+  --gap: 0.5rem;
+  --tap: 2.75rem;
+  --radius: 0.75rem;
+  --hud-space: 4.25rem;
+  --bar-space: 4.5rem;
+  --drawer-w: min(16.5rem, calc(100vw - 3.5rem - var(--safe-l) - var(--safe-r)));
+  --shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.45);
+  --ease: 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 0.875rem/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+ul {
+  list-style: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Lab stage ---------- */
+.lab-stage {
+  position: fixed;
+  inset: 0;
+  height: 100vh;
+  height: 100dvh;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--bg-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+  background-size: 2rem 2rem;
+  touch-action: none;
+}
+
+.lab-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Scale HUD ---------- */
+.scale-hud {
+  position: fixed;
+  z-index: 40;
+  top: calc(var(--safe-t) + var(--gap));
+  left: calc(var(--safe-l) + var(--gap));
+  display: none;
+}
+
+.scale-hud.is-visible,
+body.has-chemical .scale-hud {
+  display: block;
+}
+
+.scale-hud__button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--tap);
+  padding: 0.375rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.scale-hud__button[aria-expanded="true"] {
+  border-color: var(--accent);
+}
+
+.scale-hud__icon {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--accent);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.scale-hud__icon:empty::before {
+  content: "\2696\FE0E";
+}
+
+.scale-hud__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.scale-hud__value {
+  min-width: 4.5ch;
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.scale-hud__popover {
+  position: absolute;
+  top: calc(100% + 0.375rem);
+  left: 0;
+  display: none;
+  width: 13rem;
+  padding: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.scale-hud__popover.is-open {
+  display: grid;
+  gap: var(--gap);
+}
+
+.scale-hud__popover label {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.scale-hud__popover input {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0 0.75rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  font-size: 1rem; /* prevents iOS focus zoom */
+}
+
+.scale-hud__presets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.25rem;
+}
+
+.scale-hud__presets button {
+  min-height: 2.25rem;
+  background: var(--surface-2);
+  border-radius: 0.375rem;
+  font-size: 0.75rem;
+}
+
+/* ---------- Tool drawer ---------- */
+.tool-drawer {
+  position: fixed;
+  z-index: 30;
+  top: calc(var(--safe-t) + var(--hud-space));
+  bottom: calc(var(--safe-b) + var(--bar-space));
+  left: var(--safe-l);
+  width: var(--drawer-w);
+  transform: translateX(calc(-100% - var(--safe-l)));
+  transition: transform var(--ease);
+  pointer-events: none;
+}
+
+.tool-drawer.is-open {
+  transform: translateX(0);
+}
+
+.tool-drawer__toggle {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 4rem;
+  transform: translateY(-50%);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 0;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  box-shadow: var(--shadow);
+  color: var(--accent);
+  pointer-events: auto;
+}
+
+/* Larger invisible hit area */
+.tool-drawer__toggle::after {
+  content: "";
+  position: absolute;
+  inset: -0.25rem -0.75rem -0.25rem 0;
+}
+
+.tool-drawer__toggle::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-left: -0.25rem;
+  border-top: 2px solid;
+  border-right: 2px solid;
+  transform: rotate(45deg);
+  transition: transform var(--ease);
+}
+
+.tool-drawer.is-open .tool-drawer__toggle::before {
+  margin-left: 0.25rem;
+  transform: rotate(225deg);
+}
+
+.tool-drawer__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  height: 100%;
+  min-height: 0;
+  padding: var(--gap);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 0;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  box-shadow: var(--shadow);
+  visibility: hidden;
+  pointer-events: auto;
+  transition: visibility 0s linear 220ms;
+}
+
+.tool-drawer.is-open .tool-drawer__panel {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.tool-drawer__search {
+  flex: none;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0 0.75rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  font-size: 1rem;
+}
+
+.tool-drawer__search::placeholder {
+  color: var(--text-muted);
+}
+
+.tool-drawer__tabs {
+  display: flex;
+  flex: none;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.tool-drawer__tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tool-drawer__tabs [role="tab"] {
+  flex: 1 0 auto;
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  background: var(--surface-2);
+  border-radius: 0.5rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.tool-drawer__tabs [role="tab"][aria-selected="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.tool-drawer__list {
+  display: grid;
+  flex: 1;
+  grid-auto-rows: max-content;
+  gap: 0.375rem;
+  min-height: 0;
+  padding: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.chem-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.25rem;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0.5rem 0.625rem;
+  background: var(--surface-2);
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  text-align: left;
+}
+
+.chem-item[aria-pressed="true"] {
+  background: var(--surface-3);
+  border-color: var(--accent);
+}
+
+.chem-item__name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.chem-item__hazard {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.0625rem 0.375rem;
+  background: rgba(255, 107, 107, 0.12);
+  border: 1px solid var(--danger);
+  border-radius: 999px;
+  color: var(--danger);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.chem-item__hazard::before {
+  content: "\2620\FE0E";
+  font-size: 0.875rem;
+}
+
+/* ---------- Control bar ---------- */
+.control-bar {
+  position: fixed;
+  z-index: 35;
+  right: calc(var(--safe-r) + var(--gap));
+  bottom: calc(var(--safe-b) + var(--gap));
+  left: calc(var(--safe-l) + var(--gap));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.speed-group {
+  display: flex;
+  overflow: hidden;
+  background: var(--bg);
+  border-radius: 0.5rem;
+}
+
+.control-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 0.5rem;
+  background: var(--surface-2);
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  font-weight: 700;
+}
+
+.control-btn__icon {
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+/* Visually hidden on phones, still read by screen readers */
+.control-btn__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.speed-group .control-btn {
+  background: transparent;
+  border-radius: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.speed-group .control-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.speed-group .control-btn:focus-visible {
+  outline-offset: -4px;
+  outline-color: var(--text);
+}
+
+.control-btn--heater[aria-pressed="true"] {
+  background: rgba(255, 159, 67, 0.2);
+  border-color: var(--heat);
+  color: var(--heat);
+  box-shadow: inset 0 -3px 0 var(--heat);
+}
+
+.control-btn--stirrer[aria-pressed="true"] {
+  background: rgba(138, 180, 255, 0.2);
+  border-color: var(--stir);
+  color: var(--stir);
+  box-shadow: inset 0 -3px 0 var(--stir);
+}
+
+.control-btn--stirrer[aria-pressed="true"] .control-btn__icon {
+  display: inline-block;
+  animation: stir-spin 1s linear infinite;
+}
+
+.control-btn--reset {
+  color: var(--danger);
+}
+
+@keyframes stir-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Pointer devices ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .scale-hud__button:hover,
+  .tool-drawer__toggle:hover {
+    border-color: var(--accent);
+  }
+
+  .chem-item:hover,
+  .control-btn:hover:not(:disabled),
+  .scale-hud__presets button:hover {
+    filter: brightness(1.25);
+  }
+}
+
+/* ---------- Tablets and up ---------- */
+@media (min-width: 37.5rem) {
+  :root {
+    --gap: 0.75rem;
+    --hud-space: 4.75rem;
+    --bar-space: 5rem;
+    --drawer-w: 18rem;
+  }
+
+  .control-bar {
+    right: auto;
+    left: 50%;
+    width: max-content;
+    max-width: calc(100% - 2 * var(--gap));
+    gap: 0.5rem;
+    padding: 0.375rem;
+    transform: translateX(-50%);
+  }
+
+  .control-btn {
+    padding: 0 0.875rem;
+  }
+
+  .control-btn__label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+}
+
+/* ---------- Laptops and desktops ---------- */
+@media (min-width: 64rem) {
+  :root {
+    --gap: 1rem;
+    --hud-space: 5.25rem;
+    --bar-space: 5.5rem;
+    --drawer-w: 20rem;
+  }
+
+  body {
+    font-size: 0.9375rem;
+  }
+}
+
+/* ---------- Short landscape (phones): bar moves to top right ---------- */
+@media (orientation: landscape) and (max-height: 31.25rem) {
+  :root {
+    --gap: 0.375rem;
+    --hud-space: 3.75rem;
+    --bar-space: 0.375rem;
+    --drawer-w: min(17rem, 45vw);
+  }
+
+  .control-bar {
+    top: calc(var(--safe-t) + var(--gap));
+    right: calc(var(--safe-r) + var(--gap));
+    bottom: auto;
+    left: auto;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    transform: none;
+  }
+
+  .control-btn {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    padding: 0 0.5rem;
+  }
+
+  .control-btn__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .tool-drawer__panel {
+    gap: 0.25rem;
+    padding: 0.375rem;
+  }
+
+  .tool-drawer__search {
+    min-height: 2.25rem;
+  }
+
+  .tool-drawer__tabs [role="tab"] {
+    min-height: 2rem;
+  }
+}
+
+/* ---------- Accessibility preferences ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --surface: #000;
+    --surface-2: #111b24;
+    --border: #b8d4e6;
+    --text-muted: #e2eef6;
+  }
+}
